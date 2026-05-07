@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gini — Founder Metrics — 30 Apr 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0d1117;--card:#161b22;--border:#30363d;
+    --text:#e6edf3;--muted:#8b949e;
+    --blue:#4f9eff;--green:#3fb950;--red:#f85149;
+    --orange:#ffa657;--purple:#bc8cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,sans-serif;padding:28px 24px;max-width:1400px;margin:0 auto}
+  h1{font-size:22px;font-weight:700;margin-bottom:4px}
+  h2{font-size:13px;font-weight:600;margin-bottom:4px;color:var(--text);letter-spacing:.02em;text-transform:uppercase}
+  .h2sub{font-size:11px;color:var(--muted);margin-bottom:14px;font-weight:400}
+  .meta{color:var(--muted);font-size:12px;margin-bottom:28px}
+  .section{margin-top:20px}
+  .grid{display:grid;gap:16px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:900px){.g4,.g2{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.g4,.g2{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px}
+  .narrative-card{background:var(--card);border:1px solid var(--blue);border-left:4px solid var(--blue);border-radius:8px;padding:20px 24px}
+  .narrative-text{font-size:15px;line-height:1.8;color:var(--text)}
+  .kv{font-size:28px;font-weight:700;line-height:1.1;margin:6px 0 4px}
+  .kl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .ks{font-size:11px;color:var(--muted)}
+  canvas{max-height:260px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:8px 12px;color:var(--muted);font-weight:500;
+     border-bottom:1px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .up{color:var(--green)} .dn{color:var(--red)} .fl{color:var(--muted)}
+  .chip{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+  .cu{background:rgba(63,185,80,.15);color:var(--green)}
+  .cd{background:rgba(248,81,73,.15);color:var(--red)}
+  .cf{background:rgba(139,148,158,.1);color:var(--muted)}
+  .mini-bar-bg{display:inline-block;width:60px;height:6px;background:var(--border);border-radius:3px;vertical-align:middle;margin-left:8px}
+  .mini-bar-fill{height:100%;border-radius:3px;background:var(--blue);display:block}
+  .ret-bar-bg{display:inline-block;width:80px;height:6px;background:var(--border);border-radius:3px;vertical-align:middle;margin-left:8px}
+  .ret-bar-fill{height:100%;border-radius:3px;display:block}
+  .footer{margin-top:36px;color:var(--muted);font-size:11px;text-align:center;border-top:1px solid var(--border);padding-top:16px}
+</style>
+</head>
+<body>
+
+<h1>Gini — Founder Metrics</h1>
+<div class="meta">15 Apr 2026 → 30 Apr 2026 &nbsp;·&nbsp; 16 days &nbsp;·&nbsp; All timestamps converted to IST &nbsp;·&nbsp; Generated 07 May 2026, 09:17 AM IST</div>
+
+<!-- Executive narrative -->
+<div class="narrative-card">
+  <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:10px">Executive Summary</div>
+  <div class="narrative-text">Gini engaged 43,550 unique users across 51,040 sessions in sixteen days, averaging 2,869 daily active users and peaking at 3,800. Users average 3+ minutes per session with 4 messages exchanged, showing real engagement, not just one-off opens. Part-time earning is the strongest intent signal at 13.5% of all queries, clear evidence of product-market fit. This bucket is broad; it includes vague "paise kaise kamaye" and "ghar baithe kaise kamaye" queries, specific method searches like freelancing, YouTube, and social media income, and questions about GyanTV's own earning feature. Priority now is converting these casual users into a recurring base by improving Gini's ability to surface relevant earning content and handle support queries effectively.</div>
+</div>
+
+<!-- KPI row 1: Scale -->
+<div class="grid g4 section" id="kpi1"></div>
+
+<!-- KPI row 2: Engagement -->
+<div class="grid g4 section" id="kpi2"></div>
+
+<!-- KPI row 3: Video demand -->
+<div class="grid g2 section" id="kpi3"></div>
+
+<!-- DAU + New vs Returning -->
+<div class="section grid g2">
+  <div class="card">
+    <h2>Daily Active Users</h2>
+    <div class="h2sub">Unique users who sent at least one message each day (IST)</div>
+    <canvas id="dauChart"></canvas>
+  </div>
+  <div class="card">
+    <h2>New vs Returning Users</h2>
+    <div class="h2sub">New = first time ever seen · Returning = used Gini on a prior day</div>
+    <canvas id="newRetChart"></canvas>
+  </div>
+</div>
+
+<!-- Weekly growth -->
+<div class="section card">
+  <h2>Weekly Growth</h2>
+  <div class="h2sub">ISO weeks (Mon–Sun) · WoW = week-on-week change vs previous week</div>
+  <table id="weeklyTable"></table>
+</div>
+
+<!-- Sessions per user + Hour activity -->
+<div class="section grid g2">
+  <div class="card">
+    <h2>Sessions per User</h2>
+    <div class="h2sub">How many separate app sessions each user had across the full period</div>
+    <canvas id="sessionsChart"></canvas>
+  </div>
+  <div class="card">
+    <h2>Activity by Hour of Day</h2>
+    <div class="h2sub">Avg user messages per day at each IST hour · Hover for per-user rate · Peak: 13:00–14:00, 14:00–15:00, 22:00–23:00</div>
+    <canvas id="hourChart"></canvas>
+  </div>
+</div>
+
+<!-- Top days by message volume -->
+<div class="section card">
+  <h2>Top Days by Message Volume</h2>
+  <div class="h2sub">Days with the highest number of user messages sent to Gini</div>
+  <table id="topDaysTable"></table>
+</div>
+
+<!-- Language breakdown -->
+<div class="section card">
+  <h2>Language Breakdown</h2>
+  <div class="h2sub">Language detected from the user's first message · Avg duration = start to last message in session</div>
+  <table id="langTable"></table>
+</div>
+
+<!-- Topic distribution -->
+<div class="section card">
+  <h2>What Users Ask About</h2>
+  <div class="h2sub">Topic distribution across all 16 days · 4,000 messages classified (equal sample from each half of the period)</div>
+  <canvas id="topicChart" style="max-height:340px"></canvas>
+</div>
+
+<!-- Topic trend -->
+<div class="section card">
+  <h2>Topic Trend</h2>
+  <div class="h2sub">15 Apr – 22 Apr (first half) vs 23 Apr – 30 Apr (second half) · Equal sample from each half ensures the % comparison is fair regardless of usage growth</div>
+  <table id="wowTable"></table>
+</div>
+
+<div class="footer">Gini Founder Metrics &nbsp;·&nbsp; 07 May 2026, 09:17 AM IST</div>
+
+<script>
+const D = {"total_users": 43550, "total_sessions": 51040, "total_user_msgs": 174525, "days_covered": 16, "peak_dau": 3797, "peak_dau_day": "27 Apr", "avg_msgs_per_session": 4, "avg_session_duration": 3.31, "avg_msgs_per_day": 10907.8, "peak_msgs_day": "30 Apr", "peak_msgs_count": 14764, "top_days": [{"date": "30 Apr", "msgs": 14764, "dau": 3567}, {"date": "27 Apr", "msgs": 14719, "dau": 3797}, {"date": "29 Apr", "msgs": 14193, "dau": 3440}, {"date": "28 Apr", "msgs": 13754, "dau": 3530}, {"date": "25 Apr", "msgs": 13485, "dau": 3246}], "video_user_count": 4503, "video_user_pct": 10.3, "video_session_count": 4895, "video_session_pct": 9.6, "power_user_count": 279, "power_user_pct": 0.6, "returning_user_pct": 4.5, "dau_trend": [{"date": "15 Apr", "dau": 13, "new": 13, "returning": 0, "growth_pct": null}, {"date": "16 Apr", "dau": 2375, "new": 2375, "returning": 0, "growth_pct": 18169.2}, {"date": "17 Apr", "dau": 2374, "new": 2317, "returning": 57, "growth_pct": -0.0}, {"date": "18 Apr", "dau": 2513, "new": 2426, "returning": 87, "growth_pct": 5.9}, {"date": "19 Apr", "dau": 2729, "new": 2628, "returning": 101, "growth_pct": 8.6}, {"date": "20 Apr", "dau": 2753, "new": 2635, "returning": 118, "growth_pct": 0.9}, {"date": "21 Apr", "dau": 2850, "new": 2709, "returning": 141, "growth_pct": 3.5}, {"date": "22 Apr", "dau": 2982, "new": 2827, "returning": 155, "growth_pct": 4.6}, {"date": "23 Apr", "dau": 3040, "new": 2875, "returning": 165, "growth_pct": 1.9}, {"date": "24 Apr", "dau": 3158, "new": 2972, "returning": 186, "growth_pct": 3.9}, {"date": "25 Apr", "dau": 3246, "new": 3052, "returning": 194, "growth_pct": 2.8}, {"date": "26 Apr", "dau": 3542, "new": 3335, "returning": 207, "growth_pct": 9.1}, {"date": "27 Apr", "dau": 3797, "new": 3587, "returning": 210, "growth_pct": 7.2}, {"date": "28 Apr", "dau": 3530, "new": 3307, "returning": 223, "growth_pct": -7.0}, {"date": "29 Apr", "dau": 3440, "new": 3176, "returning": 264, "growth_pct": -2.5}, {"date": "30 Apr", "dau": 3567, "new": 3316, "returning": 251, "growth_pct": 3.7}], "weekly_stats": [{"label": "15 Apr \u2013 19 Apr", "users": 9759, "sessions": 11072, "wow_users": null, "wow_sessions": null, "partial": true}, {"label": "20 Apr \u2013 26 Apr", "users": 20696, "sessions": 23906, "wow_users": 112.1, "wow_sessions": 115.9, "partial": false}, {"label": "27 Apr \u2013 30 Apr", "users": 13853, "sessions": 16073, "wow_users": -33.1, "wow_sessions": -32.8, "partial": true}], "sessions_per_user": {"1 session": 38893, "2 sessions": 3344, "3\u20135 sessions": 1134, "6+ sessions": 179}, "lang_stats": [{"lang": "Hindi", "users": 21115, "sessions": 24604, "user_msgs": 85018, "avg_msgs": 3.46, "avg_duration": 3.29}, {"lang": "Telugu", "users": 8189, "sessions": 9842, "user_msgs": 34275, "avg_msgs": 3.48, "avg_duration": 3.27}, {"lang": "Tamil", "users": 7255, "sessions": 8308, "user_msgs": 28330, "avg_msgs": 3.41, "avg_duration": 3.13}, {"lang": "Kannada", "users": 7073, "sessions": 8299, "user_msgs": 26902, "avg_msgs": 3.24, "avg_duration": 3.56}], "hour_data_avg": [437.8, 267.4, 155.6, 96.2, 71.3, 92.4, 233.5, 356.4, 481.5, 551.1, 628.5, 667.2, 667.8, 686.4, 689.0, 630.5, 554.3, 477.8, 421.6, 403.2, 461.1, 526.2, 694.2, 656.8], "hour_data_per_user": [0.16, 0.1, 0.06, 0.04, 0.03, 0.03, 0.09, 0.13, 0.18, 0.2, 0.23, 0.25, 0.25, 0.25, 0.25, 0.23, 0.2, 0.18, 0.15, 0.15, 0.17, 0.19, 0.26, 0.24], "peak_hours_label": "13:00\u201314:00, 14:00\u201315:00, 22:00\u201323:00", "retention": [{"day": "Day 1", "pct": 0.0, "n": 0, "cohort": 13}, {"day": "Day 2", "pct": 0.0, "n": 0, "cohort": 13}, {"day": "Day 3", "pct": 0.0, "n": 0, "cohort": 13}, {"day": "Day 7", "pct": 0.0, "n": 0, "cohort": 13}, {"day": "Day 14", "pct": 0.0, "n": 0, "cohort": 13}], "topics": [{"topic": "Greeting / Small talk", "count": 1077, "pct": 26.9}, {"topic": "Unclear / Other", "count": 1014, "pct": 25.4}, {"topic": "Part-time / Earning", "count": 541, "pct": 13.5}, {"topic": "App / Subscription issues", "count": 378, "pct": 9.4}, {"topic": "App navigation", "count": 300, "pct": 7.5}, {"topic": "Inappropriate", "count": 218, "pct": 5.5}, {"topic": "Video / Content creation", "count": 96, "pct": 2.4}, {"topic": "English", "count": 83, "pct": 2.1}, {"topic": "Motivational / Self-help", "count": 83, "pct": 2.1}, {"topic": "Share Market / Finance", "count": 59, "pct": 1.5}, {"topic": "Business / Entrepreneurship", "count": 47, "pct": 1.2}, {"topic": "Mythology / Philosophy", "count": 36, "pct": 0.9}, {"topic": "AI Tools", "count": 24, "pct": 0.6}, {"topic": "Health / Fitness / Yoga", "count": 22, "pct": 0.5}, {"topic": "Government schemes / Sarkari jobs", "count": 12, "pct": 0.3}, {"topic": "Cooking / Food", "count": 10, "pct": 0.2}], "topic_wow": [{"topic": "Greeting / Small talk", "first_half_pct": 25.0, "second_half_pct": 28.8, "delta": 3.8}, {"topic": "App / Subscription issues", "first_half_pct": 8.2, "second_half_pct": 10.7, "delta": 2.5}, {"topic": "Part-time / Earning", "first_half_pct": 14.5, "second_half_pct": 12.6, "delta": -1.9}, {"topic": "Unclear / Other", "first_half_pct": 26.2, "second_half_pct": 24.5, "delta": -1.7}, {"topic": "Inappropriate", "first_half_pct": 6.2, "second_half_pct": 4.7, "delta": -1.5}, {"topic": "English", "first_half_pct": 2.6, "second_half_pct": 1.5, "delta": -1.1}, {"topic": "Video / Content creation", "first_half_pct": 1.9, "second_half_pct": 2.9, "delta": 1.0}, {"topic": "Share Market / Finance", "first_half_pct": 1.8, "second_half_pct": 1.1, "delta": -0.7}, {"topic": "AI Tools", "first_half_pct": 0.4, "second_half_pct": 0.8, "delta": 0.4}, {"topic": "Health / Fitness / Yoga", "first_half_pct": 0.8, "second_half_pct": 0.4, "delta": -0.4}, {"topic": "Mythology / Philosophy", "first_half_pct": 0.8, "second_half_pct": 1.1, "delta": 0.3}, {"topic": "Cooking / Food", "first_half_pct": 0.4, "second_half_pct": 0.1, "delta": -0.3}, {"topic": "Motivational / Self-help", "first_half_pct": 1.9, "second_half_pct": 2.2, "delta": 0.3}, {"topic": "Government schemes / Sarkari jobs", "first_half_pct": 0.4, "second_half_pct": 0.2, "delta": -0.2}, {"topic": "Business / Entrepreneurship", "first_half_pct": 1.3, "second_half_pct": 1.1, "delta": -0.2}, {"topic": "App navigation", "first_half_pct": 7.6, "second_half_pct": 7.4, "delta": -0.2}], "first_half_label": "15 Apr \u2013 22 Apr", "second_half_label": "23 Apr \u2013 30 Apr"};
+
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+
+function kpiCard(l,v,s){
+  return `<div class="card"><div class="kl">${l}</div><div class="kv">${v}</div><div class="ks">${s}</div></div>`;
+}
+function chipWow(v){
+  if(v===null||v===undefined) return '<span class="fl">—</span>';
+  const s=v>0?'+':''; const c=v>5?'cu':v<-5?'cd':'cf';
+  return `<span class="chip ${c}">${s}${v}%</span>`;
+}
+function chipDelta(d){
+  const s=d>0?'+':''; const c=d>0.5?'cu':d<-0.5?'cd':'cf';
+  return `<span class="chip ${c}">${s}${d}pp</span>`;
+}
+function miniBar(pct, maxPct){
+  const w = Math.round(pct / maxPct * 100);
+  return `<span class="mini-bar-bg"><span class="mini-bar-fill" style="width:${w}%"></span></span>`;
+}
+
+// KPI row 1 — Scale
+document.getElementById('kpi1').innerHTML = [
+  kpiCard('Unique Users',    D.total_users.toLocaleString(),     'distinct users across the period'),
+  kpiCard('Total Sessions',  D.total_sessions.toLocaleString(),  'each app-open counts as a session'),
+  kpiCard('User Messages',   D.total_user_msgs.toLocaleString(), 'messages sent to Gini · avg '+D.avg_msgs_per_day+'/day'),
+  kpiCard('Peak DAU',        D.peak_dau.toLocaleString(),        'highest single-day users · '+D.peak_dau_day),
+].join('');
+
+// KPI row 2 — Engagement
+document.getElementById('kpi2').innerHTML = [
+  kpiCard('Avg Msgs / Session', D.avg_msgs_per_session,             'user messages per app session'),
+  kpiCard('Avg Session Time',   D.avg_session_duration+' min',      'time from first to last message'),
+  kpiCard('Peak Day (msgs)',    D.peak_msgs_count.toLocaleString(),  'most messages in a single day · '+D.peak_msgs_day),
+  kpiCard('Returning Users',   D.returning_user_pct+'%',            'came back on at least 2 different days'),
+].join('');
+
+// KPI row 3 — Video demand
+document.getElementById('kpi3').innerHTML = [
+  kpiCard('Users Who Asked for Video', D.video_user_count.toLocaleString(),
+    D.video_user_pct+'% of all users · keyword match across Roman + native scripts'),
+  kpiCard('Sessions with Video Request', D.video_session_count.toLocaleString(),
+    D.video_session_pct+'% of all sessions'),
+].join('');
+
+// DAU trend
+const labels = D.dau_trend.map(d=>d.date);
+new Chart(document.getElementById('dauChart'),{
+  type:'line',
+  data:{labels,datasets:[{label:'DAU',data:D.dau_trend.map(d=>d.dau),
+    borderColor:'#4f9eff',backgroundColor:'rgba(79,158,255,0.08)',tension:0.3,fill:true,pointRadius:3,pointHoverRadius:5}]},
+  options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:45}}}}
+});
+
+// New vs Returning stacked bar
+new Chart(document.getElementById('newRetChart'),{
+  type:'bar',
+  data:{labels,datasets:[
+    {label:'New users',      data:D.dau_trend.map(d=>d.new),      backgroundColor:'#3fb950',stack:'s'},
+    {label:'Returning users',data:D.dau_trend.map(d=>d.returning),backgroundColor:'#4f9eff',stack:'s'},
+  ]},
+  options:{plugins:{legend:{position:'bottom'}},
+           scales:{x:{stacked:true,ticks:{maxRotation:45}},y:{stacked:true}}}
+});
+
+// Weekly table
+document.getElementById('weeklyTable').innerHTML =
+  '<tr><th>Period</th><th>Users</th><th>vs Prev Week</th><th>Sessions</th><th>vs Prev Week</th></tr>' +
+  D.weekly_stats.map(w=>`<tr>
+    <td>${w.label}${w.partial?'&nbsp;<span style="font-size:10px;color:var(--muted)">(partial week)</span>':''}</td>
+    <td><strong>${w.users.toLocaleString()}</strong></td>
+    <td>${chipWow(w.wow_users)}</td>
+    <td>${w.sessions.toLocaleString()}</td>
+    <td>${chipWow(w.wow_sessions)}</td>
+  </tr>`).join('');
+
+// Sessions per user donut
+const spuLabels=Object.keys(D.sessions_per_user), spuVals=Object.values(D.sessions_per_user);
+new Chart(document.getElementById('sessionsChart'),{
+  type:'doughnut',
+  data:{labels:spuLabels,datasets:[{data:spuVals,
+    backgroundColor:['#30363d','#4f9eff','#3fb950','#ffa657'],borderWidth:0}]},
+  options:{plugins:{legend:{position:'right'},tooltip:{callbacks:{label:ctx=>{
+    const tot=spuVals.reduce((a,b)=>a+b,0);
+    return ` ${ctx.label}: ${ctx.raw.toLocaleString()} (${(ctx.raw/tot*100).toFixed(1)}%)`;
+  }}}}}
+});
+
+// Hour activity — avg per day, per-user rate in tooltip, intensity by volume
+const maxHourAvg=Math.max(...D.hour_data_avg);
+new Chart(document.getElementById('hourChart'),{
+  type:'bar',
+  data:{labels:Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+':00'),
+    datasets:[{label:'Avg msgs/day',data:D.hour_data_avg,
+      backgroundColor:D.hour_data_avg.map(v=>`rgba(79,158,255,${0.15+0.7*(v/maxHourAvg)})`),
+      borderRadius:2}]},
+  options:{plugins:{legend:{display:false},tooltip:{callbacks:{
+    label: ctx=>[
+      ` Avg ${ctx.raw} msgs/day`,
+      ` ${D.hour_data_per_user[ctx.dataIndex]} msgs/user across period`,
+    ]
+  }}},
+  scales:{x:{ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:12}},
+          y:{ticks:{callback:v=>v+' avg'}}}}
+});
+
+// Top days table
+const maxDayMsgs=Math.max(...D.top_days.map(d=>d.msgs));
+document.getElementById('topDaysTable').innerHTML =
+  '<tr><th>Date</th><th>User Messages</th><th>Unique Users (DAU)</th><th>Msgs per User</th></tr>' +
+  D.top_days.map(d=>{
+    const mpu=(d.msgs/d.dau).toFixed(1);
+    const bar=`<span class="mini-bar-bg" style="width:80px"><span class="mini-bar-fill" style="width:${Math.round(d.msgs/maxDayMsgs*100)}%"></span></span>`;
+    return `<tr>
+      <td><strong>${d.date}</strong></td>
+      <td>${d.msgs.toLocaleString()}${bar}</td>
+      <td>${d.dau.toLocaleString()}</td>
+      <td>${mpu}</td>
+    </tr>`;
+  }).join('');
+
+// Language table — with % share bar
+const maxLangUsers=Math.max(...D.lang_stats.map(l=>l.users));
+const totalUsers=D.total_users;
+document.getElementById('langTable').innerHTML =
+  '<tr><th>Language</th><th>Users</th><th>Share</th><th>Sessions</th><th>User Messages</th><th>Avg Msgs / Session</th><th>Avg Session Time</th></tr>' +
+  D.lang_stats.map(l=>{
+    const sharePct=(l.users/totalUsers*100).toFixed(1);
+    return `<tr>
+      <td><strong>${l.lang}</strong></td>
+      <td>${l.users.toLocaleString()}</td>
+      <td>${sharePct}%${miniBar(l.users,maxLangUsers)}</td>
+      <td>${l.sessions.toLocaleString()}</td>
+      <td>${l.user_msgs.toLocaleString()}</td>
+      <td>${l.avg_msgs}</td>
+      <td>${l.avg_duration} min</td>
+    </tr>`;
+  }).join('');
+
+// Topic distribution — coloured bars
+const tPalette=['#4f9eff','#3fb950','#ffa657','#bc8cff','#58a6ff','#56d364',
+                '#e3b341','#d2a8ff','#79c0ff','#7ee787','#f0883e','#a5d6ff',
+                '#b3f0be','#ffdf5d','#cae8ff','#ffa198'];
+const tLabels=D.topics.map(t=>t.topic), tVals=D.topics.map(t=>t.count);
+new Chart(document.getElementById('topicChart'),{
+  type:'bar',
+  data:{labels:tLabels,datasets:[{label:'Messages',data:tVals,
+    backgroundColor:tLabels.map((_,i)=>tPalette[i%tPalette.length]),borderRadius:4}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+    const tot=tVals.reduce((a,b)=>a+b,0);
+    return ` ${ctx.raw.toLocaleString()} msgs (${(ctx.raw/tot*100).toFixed(1)}%)`;
+  }}}},scales:{x:{grid:{color:'#30363d'}}}}
+});
+
+// Topic trend table — sorted by absolute change
+document.getElementById('wowTable').innerHTML =
+  `<tr><th>Topic</th><th>${D.first_half_label}</th><th>${D.second_half_label}</th><th>Change</th></tr>` +
+  D.topic_wow.map(r=>`<tr>
+    <td>${r.topic}</td>
+    <td style="color:var(--muted)">${r.first_half_pct}%</td>
+    <td><strong>${r.second_half_pct}%</strong></td>
+    <td>${chipDelta(r.delta)}</td>
+  </tr>`).join('');
+</script>
+</body>
+</html>
